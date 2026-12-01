@@ -17,7 +17,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('release', 'debug')]
+    [ValidateSet('release', 'debug', 'clang')]
     [string]$Preset = 'release',
 
     # 删掉构建目录再配一次
@@ -57,7 +57,11 @@ try {
         exit 2
     }
 
-    $buildDir = if ($Preset -eq 'debug') { 'build-debug' } else { 'build' }
+    $buildDir = switch ($Preset) {
+        'debug' { 'build-debug' }
+        'clang' { 'build-clang' }
+        default { 'build' }
+    }
     if ($Fresh -and (Test-Path -LiteralPath $buildDir)) {
         Remove-Item -LiteralPath $buildDir -Recurse -Force
     }

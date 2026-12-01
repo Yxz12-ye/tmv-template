@@ -13,6 +13,13 @@
  *   stb_vorbis v1.25  （Public Domain / MIT）
  */
 
+#if defined(_MSC_VER)
+/* 第三方代码的警告不参与本项目的「零警告」要求。
+   用 #pragma warning(push, 0) 而不是命令行 /w：/w 会和生成器自带的
+   /W1|/W3 打架（cl D9025 命令行警告），MSVC 生成器下就破功了。 */
+#pragma warning(push, 0)
+#endif
+
 #define DR_WAV_IMPLEMENTATION
 #include "dr_wav.h"
 
@@ -23,3 +30,7 @@
 #include "dr_flac.h"
 
 #include "stb_vorbis.c"
+
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif

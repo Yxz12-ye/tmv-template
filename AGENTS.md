@@ -20,9 +20,9 @@
 | --- | --- |
 | Visual Studio 2026（v145，MSVC 19.52） | OK —— 提供 `cl.exe` |
 | Windows SDK 10.0.26100（`D:\Windows Kits\10`） | OK —— 带 `audioclient.h` / `mmdeviceapi.h` / `ole32.lib` / `avrt.lib` |
-| CMake 4.0.4 / Ninja 1.13.1 | OK |
+| CMake 4.5.1 / Ninja 1.13.1 | OK —— ≥ 4.2，所以 `--preset vs`（VS 2026 生成器）也能用 |
 | Python 3.14（`tools/make_test_wav.py` 用） | OK |
-| clang 21.1.3 | **别用** —— MSVC 14.52 的 STL 要求 Clang ≥ 22，`clang-cl` 会直接 `static_assert` 失败 |
+| Clang 23.1.6 | OK（可选路线 `-Preset clang`）；**Clang < 22 不行** —— MSVC 14.5x 的 STL 要求 Clang ≥ 22 |
 
 ---
 
@@ -41,6 +41,11 @@
 - 产物是**单个可执行文件** `build\tmv.exe`。
 - 构建期**不联网**：不许加 `FetchContent`、`ExternalProject`、任何 `download`。
 - 新增 `.cpp` 不用改 `CMakeLists.txt`（`file(GLOB_RECURSE ... CONFIGURE_DEPENDS)` 自动收）。
+- 也可以不用 vcvars：`cmake --preset vs && cmake --build --preset vs`（产物 `build-vs\Release\tmv.exe`）。
+  VS 2026 生成器是 **CMake ≥ 4.2** 才有的，本机 4.5.1 已支持；低于 4.2 会报
+  `Could not create named generator Visual Studio 18 2026`。
+- 想换编译器再自检一遍：`.\scripts\build.ps1 -Preset clang`（需要 Clang ≥ 22，产物 `build-clang\tmv.exe`）。
+  同一份代码两套编译器都零警告，才算真的没靠 MSVC 的宽松活着。
 
 ---
 

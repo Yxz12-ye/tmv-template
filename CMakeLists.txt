@@ -107,9 +107,13 @@ target_compile_definitions(tmv PRIVATE
 #   winmm   —— timeBeginPeriod（帧节拍 / 计时器精度）
 target_link_libraries(tmv PRIVATE ole32 uuid avrt winmm)
 
-# 第三方文件的告警抑制必须排在 /W4 /WX 之后才生效，
-# 因此挂在源文件属性上（命令行里位于 target 选项之后）。
-set_source_files_properties(${TMV_VENDOR_SOURCES} PROPERTIES COMPILE_OPTIONS "/w")
+# 第三方文件的告警抑制：
+#   MSVC 走 src/vendor/decoders_impl.c 里的 #pragma warning(push, 0)——
+#   命令行 /w 会被生成器自带的 /W1|/W3 顶掉，出 cl D9025 命令行警告。
+#   其它编译器用 -w。
+if(NOT MSVC)
+  set_source_files_properties(${TMV_VENDOR_SOURCES} PROPERTIES COMPILE_OPTIONS "-w")
+endif()
 
 install(TARGETS tmv RUNTIME DESTINATION bin)
 
@@ -119,9 +123,16 @@ else()
   set(TMV_WERROR_POSTFIX "（警告不致命）")
 endif()
 
+# 多配置生成器（Visual Studio）会把 exe 放进 <build>/<Config>/，单配置（Ninja）直接在 <build>/
+if(CMAKE_CONFIGURATION_TYPES)
+  set(TMV_OUTPUT_DESC "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/<Config>/tmv.exe")
+else()
+  set(TMV_OUTPUT_DESC "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/tmv.exe")
+endif()
+
 message(STATUS "")
 message(STATUS "tmv ${PROJECT_VERSION}  audio backend : WASAPI (shared, event-driven)")
 message(STATUS "tmv ${PROJECT_VERSION}  build type    : ${CMAKE_BUILD_TYPE}")
 message(STATUS "tmv ${PROJECT_VERSION}  warnings      : /W4${TMV_WERROR_POSTFIX}")
-message(STATUS "tmv ${PROJECT_VERSION}  output        : ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/tmv.exe")
+message(STATUS "tmv ${PROJECT_VERSION}  output        : ${TMV_OUTPUT_DESC}")
 message(STATUS "")

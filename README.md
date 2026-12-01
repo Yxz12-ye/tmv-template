@@ -37,9 +37,26 @@ cmake --preset release && cmake --build --preset release
 - `-DTMV_WERROR=OFF` 临时允许警告通过（默认 `/W4 /WX`，警告即失败）
 - 在 **Developer PowerShell for VS** 里可以直接用 CMake 预设，效果一样
 
+### 三条构建路线（产物都是 `tmv.exe`）
+
+| 路线 | 命令 | 需要 | 产物 | 用途 |
+| --- | --- | --- | --- | --- |
+| Ninja + MSVC（默认） | `.\scripts\build.ps1` | vcvars64 | `build\tmv.exe` | 日常开发：增量最快，带 `compile_commands.json` |
+| Visual Studio 生成器 | `cmake --preset vs && cmake --build --preset vs` | CMake ≥ 4.2 | `build-vs\Release\tmv.exe` | 不需要 vcvars；工程能直接在 VS / VS Code 里打开 |
+| clang-cl | `.\scripts\build.ps1 -Preset clang` | Clang ≥ 22 | `build-clang\tmv.exe` | 第二套编译器自检（可选） |
+
+三者的 `/W4 /WX`、代码、产物行为完全一致，区别只在构建目录布局和是否需要提前加载 MSVC 环境。
+
+背景（免得再踩一次）：
+
+- `Visual Studio 18 2026` 生成器是 **CMake 4.2** 才加进来的。本机 CMake 4.5.1 已支持，
+  所以 `--preset vs` 在普通终端里就能直接跑；4.0.4 那个版本会报
+  `Could not create named generator Visual Studio 18 2026`。
+- clang-cl 能不能用，取决于 **Clang 版本下限**：MSVC 14.5x 的 STL 要求 Clang ≥ 22。
+  本机现在是 Clang 23.1.6，可以建；之前的 21 会直接 `static_assert` 失败（STL1000）。
+
 > 实测环境（本机）：Windows 11 26200 / VS 2026 18.12（MSVC 19.52）/ Windows SDK 10.0.26100 /
-> CMake 4.0.4 / Ninja 1.13.1。注意 **clang 21 不能用于本工程**：MSVC 14.52 的 STL 要求
-> Clang ≥ 22，`clang-cl` 会直接 `static_assert` 失败。
+> CMake 4.5.1 / Ninja 1.13.1 / Clang 23.1.6 —— 三条路线都实测零警告。
 
 ## 目录
 

@@ -138,7 +138,16 @@ if ($cmake) {
     $text = Get-VersionText $cmake.Source '--version'
     if ($text -and $text -match 'cmake version ([0-9]+\.[0-9]+\.[0-9]+)') {
         $v = [version]$Matches[1]
-        if ($v -ge [version]'3.20') { Ok "cmake $v" } else { Miss "cmake $v 太低，需要 >= 3.20" }
+        if ($v -ge [version]'3.20') {
+            Ok "cmake $v"
+            if ($v -ge [version]'4.2') {
+                Info '带 Visual Studio 18 2026 生成器：cmake --preset vs 可直接用（不依赖 vcvars）'
+            } else {
+                Info '低于 4.2：没有 VS 2026 生成器，只能用 Ninja 预设（不影响开发）'
+            }
+        } else {
+            Miss "cmake $v 太低，需要 >= 3.20"
+        }
     } else {
         Warn 'cmake 在，但版本读不出来'
     }
@@ -173,9 +182,9 @@ if ($clang) {
     if ($text -and $text -match 'version ([0-9]+)\.') {
         $major = [int]$Matches[1]
         if ($major -lt 22) {
-            Warn "clang $major 装上也不能用：本机 MSVC 14.5x 的 STL 要求 Clang >= 22，clang-cl 会 static_assert 失败 → 走 MSVC cl"
+            Warn "clang $major 装上也用不了：本机 MSVC 14.5x 的 STL 要求 Clang >= 22，clang-cl 会 static_assert 失败 → 走 MSVC cl"
         } else {
-            Ok "clang $major（想用 clang-cl 需自行改 CMake 工具链；本模板默认走 MSVC）"
+            Ok "clang $major（可选：.\scripts\build.ps1 -Preset clang 做第二套编译器自检）"
         }
     } else {
         Info '有 clang，但版本读不出来'

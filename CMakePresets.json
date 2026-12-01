@@ -26,10 +26,36 @@
         "CMAKE_C_COMPILER": "cl",
         "CMAKE_CXX_COMPILER": "cl"
       }
+    },
+    {
+      "name": "vs",
+      "displayName": "vs (Visual Studio 18 2026 生成器；需要 CMake >= 4.2)",
+      "description": "不需要 vcvars 环境，直接 cmake --preset vs && cmake --build --preset vs；产物 build-vs/Release/tmv.exe",
+      "generator": "Visual Studio 18 2026",
+      "architecture": { "value": "x64", "strategy": "set" },
+      "binaryDir": "${sourceDir}/build-vs",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "clang",
+      "displayName": "clang (Ninja + clang-cl，可选的自检路线)",
+      "description": "需要 Clang >= 22（MSVC 14.5x 的 STL 要求）；产物 build-clang/tmv.exe。要在 vcvars 环境里跑。",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-clang",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl"
+      }
     }
   ],
   "buildPresets": [
     { "name": "release", "configurePreset": "release" },
-    { "name": "debug", "configurePreset": "debug" }
+    { "name": "debug", "configurePreset": "debug" },
+    { "name": "vs", "configurePreset": "vs", "configuration": "Release" },
+    { "name": "clang", "configurePreset": "clang" }
   ]
 }
