@@ -6,8 +6,6 @@
 > **这是一个模板 / 骨架仓库**：构建系统、目录分层、类型契约、第三方解码库都已就位，
 > 算法与美术的实现留空（`src/` 里搜 `TODO(` 能看到全部任务点）。
 > 需求原文见 [`SPEC.md`](SPEC.md)（规格 **v2**），实现约定见 [`AGENTS.md`](AGENTS.md)。
->
-> 模板 v1（Linux / ALSA / Pulse / termios / 160×50）**已作废**，不要再往回退。
 
 ---
 
@@ -73,7 +71,7 @@ src/
 ├── feature/           Frame（特征总线）、Analyzer
 ├── render/            Canvas（浮点子格）/ post（后处理）/ palette（LUT+抖动）
 │                      / glyph（子格→字形）/ color（Oklab、色深）/ terminal（Win32 控制台）
-├── viz/               scope / waterfall / chroma / field + VizState
+├── viz/               time / freq / pitch / event 四个视图槽位
 ├── tui/               键位（ReadConsoleInputW）、HUD（≤3 行）
 ├── app/               参数解析、run()、main()
 └── vendor/            第三方单头库的唯一实现 TU
@@ -87,8 +85,8 @@ tools/make_test_wav.py 生成确定性测试音频（120BPM + C–Am–F–G + �
 ```
 tmv [play] <文件或目录>            播放 + 实时可视化（目录默认递归）
 tmv probe  <文件> --fps 60         把每帧特征导成 CSV
-tmv render <文件> --view waterfall --at 12.5 --size 240x64 > frame.ansi
-tmv capture <文件> --view chroma --at 8 --out shot.bmp
+tmv render <文件> --view freq --at 12.5 --size 240x64 > frame.ansi
+tmv capture <文件> --view pitch --at 8 --out shot.bmp
 tmv synth                          程序内合成测试音频（不落盘）
 ```
 
@@ -112,12 +110,16 @@ tmv synth                          程序内合成测试音频（不落盘）
 
 ## 视图
 
-| 视图 | 信号域 | 调色板 | 构图骨架（建议） |
-| --- | --- | --- | --- |
-| `scope` | 时域 | `ember` | 横向长条（触发式示波器 + 立体声矢量） |
-| `waterfall` | 频域 | `cyanotype` | 横向长条 + 顶部包络 |
-| `chroma` | 音高域 | `orchid` | 中心放射（12 半音环） |
-| `field` | 事件域 | `bone` | 大留白（onset 粒子） |
+| 视图 | 信号域 | 默认调色板 |
+| --- | --- | --- |
+| `time` | 时域 | `ember` |
+| `freq` | 频域 | `cyanotype` |
+| `pitch` | 音高域 | `orchid` |
+| `event` | 事件域 | `bone` |
+
+**形式不由模板规定**：每个视图画什么、怎么动、占多少版面，由实现者决定；
+这里只约束「每个视图负责一个域」「四个视图彼此在构图与运动上要能一眼区分」（SPEC §6）。
+实现完之后，在下面的导演阐述里把每个视图的构图骨架自己写清楚。
 
 切换视图有 200–300ms 交叉淡入（浮点域混合，量化之前）。
 

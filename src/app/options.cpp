@@ -104,8 +104,8 @@ Options parseArgs(int argc, char** argv, std::string* err) {
     }
     if (arg == "--view") {
       if (!takeValue(argc, argv, &i, "--view", &value, err)) return opt;
-      if (findView(value.c_str()) < 0) {
-        *err = "不认识的视图 '" + value + "'（可用：scope / waterfall / chroma / field）";
+      if (findViewSlot(value.c_str()) < 0) {
+        *err = "不认识的视图 '" + value + "'（可用：time / freq / pitch / event）";
         return opt;
       }
       opt.view = value;
@@ -250,7 +250,7 @@ void printUsage(std::FILE* out) {
       "  --fps N             分析帧率（1..240，默认 60）\n"
       "\n"
       "render / capture（确定性回放）:\n"
-      "  --view <名字>       scope | waterfall | chroma | field（默认 scope）\n"
+      "  --view <名字>       time | freq | pitch | event（默认 time）\n"
       "  --at <秒>           输出该时刻的那一帧\n"
       "  --size <宽x高>      例如 240x64（基准）/ 320x90（天花板），默认 240x64\n"
       "  --glyph <档>        auto | half | quad | octant | braille（默认 auto）\n"
@@ -265,8 +265,8 @@ void printUsage(std::FILE* out) {
       "示例:\n"
       "  tmv %%USERPROFILE%%\\Music\n"
       "  tmv probe test.wav --fps 60 > frames.csv\n"
-      "  tmv render test.wav --view waterfall --at 12.5 --size 240x64 > frame.ansi\n"
-      "  tmv capture test.wav --view chroma --at 8 --out shot.bmp\n");
+      "  tmv render test.wav --view freq --at 12.5 --size 240x64 > frame.ansi\n"
+      "  tmv capture test.wav --view pitch --at 8 --out shot.bmp\n");
 }
 
 }  // namespace tmv

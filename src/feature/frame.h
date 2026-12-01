@@ -4,7 +4,7 @@
 //
 // 设计约束（别改坏）：
 //   · Frame 是 POD 风格的纯数据，只含定长数组与标量——实时路径上零分配。
-//   · 渲染器是纯函数 render(const Frame&, VizState&, Canvas&)：
+//   · 渲染器是纯函数 View::render(const Frame&, Canvas&, const Viewport&)：
 //     它需要的一切时域/频域数据都必须已经装进 Frame，所以波形与频谱也在这里。
 //   · 所有「可视量」是已经过 attack/release 平滑后的值；原始值放在 *_raw 字段里
 //     供分析器自己用（例如节拍跟踪要的是未平滑的通量）。

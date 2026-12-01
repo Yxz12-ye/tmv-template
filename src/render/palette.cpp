@@ -73,7 +73,8 @@ const Palette* paletteByName(const char* name) noexcept {
 const Palette* defaultPalette() noexcept { return &kPalettes[0]; }
 
 const Palette* paletteForView(int viewIndex) noexcept {
-  // 视图顺序与 viz.cpp 的 viewTable() 一致：scope / waterfall / chroma / field
+  // 视图顺序与 viz.cpp 的 viewSlots() 一致：time / freq / pitch / event
+  // （这只是默认配色的分工，不限制任何视图的构图）
   if (viewIndex < 0 || viewIndex >= kPaletteCount) return defaultPalette();
   return &kPalettes[viewIndex];
 }

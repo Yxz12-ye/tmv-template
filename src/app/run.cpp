@@ -13,7 +13,7 @@ int run(const Options& opt) {
   //           → 一次 WriteConsoleW
   //
   //   Play  : collectAudioFiles → AudioSource → SpscRing → WasapiBackend
-  //           → Analyzer → VizState + Canvas + PostStage → GlyphFrame → Terminal
+  //           → Analyzer → View 槽位 + Canvas + PostStage → GlyphFrame → Terminal
   //           主循环按帧推进（不以墙钟推进状态，SPEC §6）；
   //           帧时钟用 QPC 并以音频播放位置做漂移校正（SPEC §4：60 分钟偏移 ≤ 1 帧）
   //   Probe : 解码 → Analyzer → 每帧一行 CSV 到 stdout（SPEC §5）

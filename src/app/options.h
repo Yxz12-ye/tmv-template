@@ -43,7 +43,7 @@ struct Options {
   int fps{60};
 
   // render / capture（确定性回放，SPEC §8）
-  std::string view{"scope"};
+  std::string view{"time"};
   double atSec{0.0};
   int cols{240};  // 基准画幅（SPEC §3.4 的性能按这个计）
   int rows{64};

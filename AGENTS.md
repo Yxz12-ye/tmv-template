@@ -4,7 +4,6 @@
 边界、构建门、分层契约、验收方式。两者冲突时以 **`SPEC.md`** 为准。
 
 > 本模板已按 **规格 v2**（Windows / WASAPI / 子格字母表 / 浮点域后处理）重建。
-> v1 的 Linux 版（ALSA / Pulse / termios / 160×50）**已作废**，不要往回退。
 
 ---
 
@@ -88,7 +87,7 @@ src/
 │   ├── glyph.h            子格覆盖率 → 字母表项 + 双色抽取
 │   ├── color.h            Oklab / 色深降级
 │   └── terminal.h         Win32 控制台：差分 + 颜色状态机 + 一帧一次 WriteConsoleW
-├── viz/                   四个视图 + VizState
+├── viz/                   四个视图槽位 time / freq / pitch / event（形式自定）
 ├── tui/                   键位（ReadConsoleInputW）、HUD（≤3 行）
 ├── app/                   参数解析、run()、main()
 └── vendor/                third_party 的唯一实现 TU
@@ -107,8 +106,8 @@ audio → core
 
 几条**不许破**的约定：
 
-1. **`render(const Frame&, VizState&, Canvas&)` 是纯函数**：不读时钟、不读音频、不读全局、
-   不写静态变量。唯一可变状态是传进来的 `VizState`。状态推进以**帧**为单位。
+1. **`View::render(const Frame&, Canvas&, const Viewport&)` 是纯渲染**：不读时钟、不读音频、
+   不读全局、不写静态变量；状态只放在 View 对象自己里，按**帧**推进。
 2. **渲染层不碰音频**：波形、频谱、mel 都在 `Frame` 里（`scopeL/scopeR`、`spectrum`、`mel`）。
    要加新字段就加在 `feature/frame.h`，不要在 viz 里 include `audio/`。
 3. **`Frame` 是纯数据**：定长数组 + 标量，别放 `std::vector`/`std::string`（实时路径零分配）。
@@ -123,7 +122,7 @@ audio → core
 
    **禁止**先量化再画，**禁止**在字符格上做模糊。
 6. **确定性**：同一输入 + 同一参数 → 逐字节相同输出。随机数只用于初始化；
-   运行期每一次变化都必须能追溯到 `Frame` 里的某个字段（`viz/field.cpp` 的粒子系统尤其注意）。
+   运行期每一次变化都必须能追溯到 `Frame` 里的某个字段（自己写的粒子/状态机尤其注意）。
    时间抖动只许用**帧序号**做相位，不许用墙钟。
 7. **字形的几何来源必须是 SDF 覆盖率**（浮点），不许「先画成 1 像素再模糊」。
 

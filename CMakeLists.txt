@@ -23,8 +23,7 @@ project(tmv VERSION 0.2.0 LANGUAGES C CXX)
 # ---------------------------------------------------------------------------
 if(NOT WIN32)
   message(FATAL_ERROR
-    "本工程只支持 Windows x64（SPEC §1：Windows 10 21H2+ / Windows 11，控制台子系统）。\n"
-    "  模板 v1 的 Linux/ALSA 版本已作废。")
+    "本工程只支持 Windows x64（SPEC §1：Windows 10 21H2+ / Windows 11，控制台子系统）。")
 endif()
 
 # ---------------------------------------------------------------------------
