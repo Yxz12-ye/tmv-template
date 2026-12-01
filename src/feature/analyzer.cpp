@@ -12,7 +12,7 @@ Analyzer::~Analyzer() = default;
 
 bool Analyzer::process(const float* /*interleaved*/, int /*channels*/,
                        std::size_t /*frames*/, double /*sampleRate*/, Frame& /*out*/) {
-  // TODO(§3): 实现整条特征链。当前骨架直接返回 false（没有产出任何帧）。
+  // TODO(§5): 实现整条特征链。当前骨架直接返回 false（没有产出任何帧）。
   //
   // 需要的顺序大致是：
   //   1. 累积到 hop_ 个采样，取最近 fftSize 个窗口 × Hann
@@ -29,7 +29,7 @@ bool Analyzer::process(const float* /*interleaved*/, int /*channels*/,
 }
 
 void Analyzer::reset() {
-  // TODO(§3): 清空所有历史（通量阈值窗口、节拍相位、chroma 平滑、Smoother…）
+  // TODO(§5): 清空所有历史（通量阈值窗口、节拍相位、chroma 平滑、Smoother…）
 }
 
 }  // namespace tmv

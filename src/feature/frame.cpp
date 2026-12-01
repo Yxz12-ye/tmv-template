@@ -22,7 +22,7 @@ const char* keyName(Key k) noexcept {
 }
 
 const char* Chord::name() const noexcept {
-  // TODO(§3/§4.3): 用固定缓冲区拼 "Am"、"F#dim"；当前只覆盖三和弦大小调。
+  // TODO(§5/§6): 用固定缓冲区拼 "Am"、"F#dim"；当前只覆盖三和弦大小调。
   // 注意返回值必须稳定，不要返回指向局部变量的指针。
   static constexpr const char* kRoots[12] = {"C",  "C#", "D",  "D#", "E",  "F",
                                              "F#", "G",  "G#", "A",  "A#", "B"};

@@ -4,23 +4,27 @@
   "configurePresets": [
     {
       "name": "release",
-      "displayName": "release (Ninja, RelWithDebInfo)",
+      "displayName": "release (Ninja + MSVC, RelWithDebInfo)",
+      "description": "需要 MSVC 环境：用 .\\scripts\\build.ps1，或在 Developer PowerShell for VS 里直接跑 cmake --preset release",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl"
       }
     },
     {
       "name": "debug",
-      "displayName": "debug (Ninja, Debug + ASan/UBSan)",
+      "displayName": "debug (Ninja + MSVC, Debug + RTC)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build-debug",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "CMAKE_CXX_FLAGS_DEBUG": "-g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer"
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl"
       }
     }
   ],

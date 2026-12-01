@@ -28,13 +28,13 @@ Fft::Fft(int size) : n_(size > 0 ? size : 1) {
 }
 
 void Fft::forward(float* re, float* im) const {
-  // TODO(§3): 位反转置换 + 蝶形。当前是空实现（骨架），不要当成能用。
+  // TODO(§5): 位反转置换 + 蝶形。当前是空实现（骨架），不要当成能用。
   (void)re;
   (void)im;
 }
 
 void Fft::magnitudeSpectrum(const float* input, float* outBins) const {
-  // TODO(§3): 拷贝 input → re，im 置零，forward，再取模长并按 2/N 归一化。
+  // TODO(§5): 拷贝 input → re，im 置零，forward，再取模长并按 2/N 归一化。
   (void)input;
   (void)outBins;
 }

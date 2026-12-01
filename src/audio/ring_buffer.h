@@ -1,6 +1,6 @@
 #pragma once
 //
-// §2 无锁环形缓冲：解码线程写、音频回调读（单生产者单消费者）。
+// §4 无锁环形缓冲：解码线程写、音频回调读（单生产者单消费者）。
 //
 // 硬约束：
 //   · 回调里不加锁、不 malloc、不做文件 IO、不抛异常
@@ -43,7 +43,7 @@ class SpscRing {
   static constexpr std::size_t kCacheLine = 64;
   std::vector<T> buf_{};
   std::size_t mask_{0};
-  // TODO(§2): 下面两个索引要各自独占缓存行（alignas(kCacheLine)）
+  // TODO(§4): 下面两个索引要各自独占缓存行（alignas(kCacheLine)）
   alignas(kCacheLine) std::atomic<std::size_t> writePos_{0};
   alignas(kCacheLine) std::atomic<std::size_t> readPos_{0};
 };

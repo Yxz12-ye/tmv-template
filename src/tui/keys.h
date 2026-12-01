@@ -1,9 +1,13 @@
 #pragma once
 //
-// 键盘输入（§2）：空格暂停、←/→ 前后 5 秒（按住连续）、↑/↓ 音量、
+// 键盘输入（SPEC §4）：空格暂停、←/→ 前后 5 秒（按住连续）、↑/↓ 音量、
 // n/p 切歌、Tab 换视图、h 帮助、q 退出。
 //
-#include <cstddef>
+// Windows 下不需要解析字节流：ReadConsoleInputW 直接给 KEY_EVENT_RECORD，
+// 按住不放的重复由 wRepeatCount 表达（←/→/↑/↓ 的「按住连续」靠它）。
+//
+#include <windows.h>
+
 #include <cstdint>
 #include <string>
 
@@ -26,20 +30,35 @@ enum class Key : std::uint8_t {
 
 struct KeyEvent {
   Key key{Key::None};
-  bool repeat{false};   // 按住不放产生的重复（←/→/↑/↓ 需要连续生效）
+  bool repeat{false};  // 按住不放产生的重复（←/→/↑/↓ 需要连续生效）
 };
 
-// 把终端读到的字节流（含 ESC [ C 这类方向键序列）解析成键事件。
-// 需要在 raw mode 下用 VMIN=0/VTIME=0 非阻塞读，残留的半截序列要能拼到下一批。
-class KeyDecoder {
+class KeySource {
  public:
-  // 返回解析出的键，没有完整键时返回 None
-  KeyEvent feed(const char* data, std::size_t len) noexcept;
+  KeySource() = default;
+  ~KeySource();
 
-  void reset() noexcept { pending_.clear(); }
+  KeySource(const KeySource&) = delete;
+  KeySource& operator=(const KeySource&) = delete;
+
+  // 关掉行缓冲与回显、关掉 QuickEdit（否则鼠标选中会卡住输入）。
+  // stdin 不是控制台时返回 false 并写 err（render/probe 不需要键位）。
+  bool init(std::string* err);
+  void shutdown() noexcept;
+
+  // 非阻塞读：最多取 max 条事件，返回取到的条数（没有输入就返回 0）。
+  int poll(KeyEvent* out, int max) noexcept;
+
+  [[nodiscard]] bool active() const noexcept { return active_; }
 
  private:
-  std::string pending_;
+  HANDLE hIn_{INVALID_HANDLE_VALUE};
+  DWORD savedMode_{0};
+  bool saved_{false};
+  bool active_{false};
 };
+
+// 虚拟键码 → Key（不认识的返回 Key::None）。供 poll 与自测共用。
+[[nodiscard]] Key mapVirtualKey(unsigned int vk) noexcept;
 
 }  // namespace tmv

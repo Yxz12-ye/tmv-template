@@ -1,6 +1,6 @@
 #pragma once
 //
-// §3 要求自己写 FFT（radix-2 或 split-radix）+ Hann 窗，帧长 1024/2048，50% 重叠。
+// §5 要求自己写 FFT（radix-2 或 split-radix）+ Hann 窗，帧长 1024/2048，50% 重叠。
 // 这里只给接口：实现留给自己写。
 //
 #include <complex>

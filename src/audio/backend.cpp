@@ -1,85 +1,98 @@
 #include "audio/backend.h"
 
-#include "audio/ring_buffer.h"
+#include <windows.h>
 
-#if defined(TMV_BACKEND_ALSA)
-#include <alsa/asoundlib.h>
-#elif defined(TMV_BACKEND_PULSE)
-#include <pulse/pulseaudio.h>
-#endif
+#include <audioclient.h>
+#include <avrt.h>
+#include <mmdeviceapi.h>
 
 namespace tmv {
 
 namespace {
 
-#if defined(TMV_BACKEND_ALSA)
+// IAudioClient 一次 Read/Release 都不能漏：COM 引用计数在这里集中处理
+template <typename T>
+void releaseCom(T*& p) noexcept {
+  if (p != nullptr) {
+    p->Release();
+    p = nullptr;
+  }
+}
 
-class AlsaBackend final : public AudioBackend {
+class WasapiBackend final : public AudioBackend {
  public:
-  ~AlsaBackend() override { stop(); }
+  ~WasapiBackend() override { stop(); }
 
   bool start(const DeviceConfig& cfg, AudioRenderCallback cb, void* user,
              std::string* err) override {
-    // TODO(§2): snd_pcm_open("default", SND_PCM_STREAM_PLAYBACK, 非阻塞模式)
-    //           → snd_pcm_hw_params 设 SND_PCM_FORMAT_FLOAT_LE / channels / rate
-    //           → 建立回调线程（snd_pcm_wait + snd_pcm_writei）
-    //           回调里统计 underrun（-EPIPE → snd_pcm_prepare）
+    // TODO(§4): 按下面的顺序接起来（骨架里一行都还没做，先如实返回失败）：
+    //
+    //   1. CoInitializeEx(nullptr, COINIT_MULTITHREADED)
+    //   2. CoCreateInstance(__uuidof(MMDeviceEnumerator), ...) → GetDefaultAudioEndpoint(eRender, eConsole)
+    //   3. IAudioClient::Initialize(
+    //        AUDCLNT_SHAREMODE_SHARED,
+    //        AUDCLNT_STREAMFLAGS_EVENTCALLBACK,     // 事件驱动
+    //        periodFrames, 0,                      // hnsBufferDuration / hnsPeriodicity
+    //        &mixFormat, nullptr)                  // 共享模式必须吃设备的 mix format
+    //   4. SetEventHandle(hEvent)；IAudioClient::GetService(IID_IAudioRenderClient)
+    //   5. 开一个线程：AvSetMmThreadCharacteristicsW(L"Pro Audio", ...) →
+    //      WaitForSingleObject(hEvent) → GetBuffer → 调 cb() → ReleaseBuffer
+    //   6. GetCurrentPadding 判饥饿；回调拿不到数据时补静音并 ++underruns_
+    //
+    //   注意：设备通常是 48k float32 stereo；44.1k/96k、单声道在这里不做转换，
+    //         转换链在 audio/ 里的重采样器上（windowed-sinc，多相）。
     (void)cfg;
     (void)cb;
     (void)user;
-    if (err != nullptr) *err = "ALSA 后端尚未实现（模板骨架）";
+    if (err != nullptr) *err = "WASAPI 后端尚未实现（模板骨架，见 TODO(§4)）";
     return false;
   }
 
-  void stop() noexcept override {}
-  [[nodiscard]] double latencyMs() const noexcept override { return 0.0; }
-  [[nodiscard]] bool running() const noexcept override { return false; }
-};
-
-#elif defined(TMV_BACKEND_PULSE)
-
-class PulseBackend final : public AudioBackend {
- public:
-  ~PulseBackend() override { stop(); }
-
-  bool start(const DeviceConfig& cfg, AudioRenderCallback cb, void* user,
-             std::string* err) override {
-    // TODO(§2): pa_simple_new 或异步 pa_context/pa_stream（后者延迟更低）
-    //           → pa_stream_write 由写线程驱动，或 pa_stream_set_write_callback
-    (void)cfg;
-    (void)cb;
-    (void)user;
-    if (err != nullptr) *err = "PulseAudio 后端尚未实现（模板骨架）";
-    return false;
+  void stop() noexcept override {
+    running_ = false;
+    if (thread_ != nullptr) {
+      // 正式实现要在这里给事件置位并 WaitForSingleObject(thread_) 收线程
+      CloseHandle(thread_);
+      thread_ = nullptr;
+    }
+    releaseCom(render_);
+    releaseCom(client_);
+    releaseCom(device_);
+    releaseCom(enumerator_);
+    if (event_ != nullptr) {
+      CloseHandle(event_);
+      event_ = nullptr;
+    }
+    if (comInitialized_) {
+      CoUninitialize();
+      comInitialized_ = false;
+    }
+    latencyMs_ = 0.0;
   }
 
-  void stop() noexcept override {}
-  [[nodiscard]] double latencyMs() const noexcept override { return 0.0; }
-  [[nodiscard]] bool running() const noexcept override { return false; }
-};
+  [[nodiscard]] double latencyMs() const noexcept override { return latencyMs_; }
+  [[nodiscard]] bool running() const noexcept override { return running_; }
+  [[nodiscard]] std::uint64_t underruns() const noexcept override { return underruns_; }
 
-#endif
+ private:
+  IMMDeviceEnumerator* enumerator_{nullptr};
+  IMMDevice* device_{nullptr};
+  IAudioClient* client_{nullptr};
+  IAudioRenderClient* render_{nullptr};
+  HANDLE event_{nullptr};
+  HANDLE thread_{nullptr};
+  bool comInitialized_{false};
+  bool running_{false};
+  std::uint64_t underruns_{0};
+  double latencyMs_{0.0};
+};
 
 }  // namespace
 
 std::unique_ptr<AudioBackend> makeAudioBackend() {
-#if defined(TMV_BACKEND_ALSA)
-  return std::make_unique<AlsaBackend>();
-#elif defined(TMV_BACKEND_PULSE)
-  return std::make_unique<PulseBackend>();
-#else
-  return nullptr;
-#endif
+  return std::make_unique<WasapiBackend>();
 }
 
-const char* audioBackendName() noexcept {
-#if defined(TMV_BACKEND_ALSA)
-  return "alsa";
-#elif defined(TMV_BACKEND_PULSE)
-  return "pulse";
-#else
-  return "none";
-#endif
-}
+const char* audioBackendName() noexcept { return "wasapi"; }
 
 }  // namespace tmv

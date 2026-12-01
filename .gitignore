@@ -4,11 +4,16 @@ compile_commands.json
 .cache/
 *.o
 *.a
-*.so
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.dll
 tmv
 
 # 自测产物
 *.ansi
+*.bmp
 *.wav
 *.flac
 *.mp3

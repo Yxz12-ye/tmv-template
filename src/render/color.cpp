@@ -4,7 +4,7 @@
 
 namespace tmv {
 
-// TODO(§4): 下面四个函数是骨架里的占位实现——它们**没有**做正确的色彩空间转换，
+// TODO(§3.3): 下面四个函数是骨架里的占位实现——它们**没有**做正确的色彩空间转换，
 // 只是保证编译通过、接口固定。写真正实现时把 (void) 标记删掉。
 //
 // 参考：
@@ -25,7 +25,7 @@ Rgb fromOklab(Oklab lab) noexcept {
 }
 
 Rgb mixOklab(Rgb x, Rgb y, float t) noexcept {
-  // TODO(§4): 转为 Oklab 插值再转回；当前退化成整数线性插值。
+  // TODO(§3.3): 转为 Oklab 插值再转回；当前退化成整数线性插值。
   const float k = clamp01(t);
   return rgb(static_cast<uint8_t>(lerpf(static_cast<float>(x.r), static_cast<float>(y.r), k)),
              static_cast<uint8_t>(lerpf(static_cast<float>(x.g), static_cast<float>(y.g), k)),
@@ -60,7 +60,7 @@ const char* colorDepthName(ColorDepth d) noexcept {
 }
 
 uint8_t quantize256(Rgb c) noexcept {
-  // TODO(§4): 6×6×6 立方 + 24 级灰阶里取欧氏距离最近者。当前是粗糙的 3-3-2 近似。
+  // TODO(§3.3): 6×6×6 立方 + 24 级灰阶里取欧氏距离最近者。当前是粗糙的 3-3-2 近似。
   const uint8_t r = static_cast<uint8_t>(c.r * 5 / 255);
   const uint8_t g = static_cast<uint8_t>(c.g * 5 / 255);
   const uint8_t b = static_cast<uint8_t>(c.b * 5 / 255);
@@ -68,7 +68,7 @@ uint8_t quantize256(Rgb c) noexcept {
 }
 
 uint8_t quantize16(Rgb c) noexcept {
-  // TODO(§4): 16 色调色板最近邻。当前只按亮度粗分。
+  // TODO(§3.3): 16 色调色板最近邻。当前只按亮度粗分。
   const int lum = (c.r * 299 + c.g * 587 + c.b * 114) / 1000;
   return static_cast<uint8_t>(lum > 127 ? 15 : 0);
 }
